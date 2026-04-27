@@ -3,6 +3,7 @@ import Chat from "./Chat.jsx";
 import { MyContext } from "./MyContext.jsx";
 import { useContext, useState, useEffect } from "react";
 import {ScaleLoader} from "react-spinners";
+import { API_BASE_URL } from "./config.js";
 
 function ChatWindow() {
     const {prompt, setPrompt, reply, setReply, currThreadId, setPrevChats, setNewChat, authFetch, logout} = useContext(MyContext);
@@ -31,7 +32,7 @@ function ChatWindow() {
         };
 
         try {
-            const response = await authFetch("http://localhost:8080/api/chat", options);
+            const response = await authFetch(`${API_BASE_URL}/api/chat`, options);
             const res = await response.json();
 
             if (!response.ok) {

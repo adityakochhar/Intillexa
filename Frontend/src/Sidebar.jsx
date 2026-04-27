@@ -2,6 +2,7 @@ import "./Sidebar.css";
 import { useContext, useEffect } from "react";
 import { MyContext } from "./MyContext.jsx";
 import {v1 as uuidv1} from "uuid";
+import { API_BASE_URL } from "./config.js";
 
 function Sidebar() {
     const {
@@ -20,7 +21,7 @@ function Sidebar() {
 
     const getAllThreads = async () => {
         try {
-            const response = await authFetch("http://localhost:8080/api/thread");
+            const response = await authFetch(`${API_BASE_URL}/api/thread`);
             const res = await response.json();
             if (!response.ok) {
                 throw new Error(res.error || "Failed to fetch threads");
@@ -50,7 +51,7 @@ function Sidebar() {
         setCurrThreadId(newThreadId);
 
         try {
-            const response = await authFetch(`http://localhost:8080/api/thread/${newThreadId}`);
+            const response = await authFetch(`${API_BASE_URL}/api/thread/${newThreadId}`);
             const res = await response.json();
             if (!response.ok) {
                 throw new Error(res.error || "Failed to load thread");
@@ -66,7 +67,7 @@ function Sidebar() {
 
     const deleteThread = async (threadId) => {
         try {
-            const response = await authFetch(`http://localhost:8080/api/thread/${threadId}`, {method: "DELETE"});
+            const response = await authFetch(`${API_BASE_URL}/api/thread/${threadId}`, {method: "DELETE"});
             const res = await response.json();
             if (!response.ok) {
                 throw new Error(res.error || "Failed to delete thread");

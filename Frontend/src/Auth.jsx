@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./Auth.css";
-
-const API_BASE_URL = "http://localhost:8080/api/auth";
+import { API_BASE_URL } from "./config.js";
 
 function Auth({ onAuthSuccess }) {
   const [isLoginMode, setIsLoginMode] = useState(true);
@@ -40,7 +39,7 @@ function Auth({ onAuthSuccess }) {
         ? { email: email.trim(), password }
         : { name: name.trim(), email: email.trim(), password };
 
-      const response = await fetch(`${API_BASE_URL}/${endpoint}`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/${endpoint}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
