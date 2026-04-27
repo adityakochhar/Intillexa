@@ -1,7 +1,9 @@
 .chats {
+    width: 100%;
     max-width: 700px;
+    box-sizing: border-box;
     overflow-y: scroll;
-    padding: 8rem;
+    padding: 2rem 1.2rem;
 }
 
 .userDiv {
@@ -20,7 +22,7 @@
     background-color: #323232;
     padding: 10px 20px;
     border-radius: 14px;
-    margin-left: 15rem;
+    margin-left: auto;
     max-width: 500px;
     width: fit-content;
 }
@@ -31,4 +33,16 @@
 
 pre {
     white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+    .chats {
+        max-width: 100%;
+        padding: 1rem 0.9rem;
+    }
+
+    .userMessage {
+        max-width: 85%;
+        margin-left: auto;
+    }
 }

@@ -6,9 +6,17 @@
 body {
     margin: 0;
     padding: 0;
+    background-color: #212121;
 }
 
 .app {
     background-color: #212121;
     display: flex;
+    min-height: 100dvh;
+}
+
+@media (max-width: 900px) {
+    .app {
+        flex-direction: column;
+    }
 }

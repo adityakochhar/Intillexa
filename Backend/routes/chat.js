@@ -1,29 +1,29 @@
 import express from "express";
+import mongoose from "mongoose";
 import Thread from "../models/Thread.js";
 import getGeminiAPIResponse from "../utils/gemini.js";
+import authMiddleware from "../middleware/auth.js";
 
 const router = express.Router();
+router.use(authMiddleware);
 
-//test
-router.post("/test", async(req, res) => {
-    try {
-        const thread = new Thread({
-            threadId: "abc",
-            title: "Testing New Thread2"
+const ensureDbConnected = (res) => {
+    if (mongoose.connection.readyState !== 1) {
+        res.status(503).json({
+            error: "Database is unavailable. Check MongoDB URI/IP whitelist and restart backend."
         });
-
-        const response = await thread.save();
-        res.send(response);
-    } catch(err) {
-        console.log(err);
-        res.status(500).json({error: "Failed to save in DB"});
+        return false;
     }
-});
+
+    return true;
+};
 
 //Get all threads
 router.get("/thread", async(req, res) => {
+    if (!ensureDbConnected(res)) return;
+
     try {
-        const threads = await Thread.find({}).sort({updatedAt: -1});
+        const threads = await Thread.find({ userId: req.userId }).sort({updatedAt: -1});
         //descending order of updatedAt...most recent data on top
         res.json(threads);
     } catch(err) {
@@ -34,12 +34,13 @@ router.get("/thread", async(req, res) => {
 
 router.get("/thread/:threadId", async(req, res) => {
     const {threadId} = req.params;
+    if (!ensureDbConnected(res)) return;
 
     try {
-        const thread = await Thread.findOne({threadId});
+        const thread = await Thread.findOne({ threadId, userId: req.userId });
 
         if(!thread) {
-            res.status(404).json({error: "Thread not found"});
+            return res.status(404).json({error: "Thread not found"});
         }
 
         res.json(thread.messages);
@@ -51,12 +52,13 @@ router.get("/thread/:threadId", async(req, res) => {
 
 router.delete("/thread/:threadId", async (req, res) => {
     const {threadId} = req.params;
+    if (!ensureDbConnected(res)) return;
 
     try {
-        const deletedThread = await Thread.findOneAndDelete({threadId});
+        const deletedThread = await Thread.findOneAndDelete({ threadId, userId: req.userId });
 
         if(!deletedThread) {
-            res.status(404).json({error: "Thread not found"});
+            return res.status(404).json({error: "Thread not found"});
         }
 
         res.status(200).json({success : "Thread deleted successfully"});
@@ -69,17 +71,19 @@ router.delete("/thread/:threadId", async (req, res) => {
 
 router.post("/chat", async(req, res) => {
     const {threadId, message} = req.body;
+    if (!ensureDbConnected(res)) return;
 
     if(!threadId || !message) {
-        res.status(400).json({error: "missing required fields"});
+        return res.status(400).json({error: "missing required fields"});
     }
 
     try {
-        let thread = await Thread.findOne({threadId});
+        let thread = await Thread.findOne({ threadId, userId: req.userId });
 
         if(!thread) {
             //create a new thread in Db
             thread = new Thread({
+                userId: req.userId,
                 threadId,
                 title: message,
                 messages: [{role: "user", content: message}]

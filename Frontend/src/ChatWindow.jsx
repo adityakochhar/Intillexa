@@ -5,13 +5,18 @@ import { useContext, useState, useEffect } from "react";
 import {ScaleLoader} from "react-spinners";
 
 function ChatWindow() {
-    const {prompt, setPrompt, reply, setReply, currThreadId, setPrevChats, setNewChat} = useContext(MyContext);
+    const {prompt, setPrompt, reply, setReply, currThreadId, setPrevChats, setNewChat, authFetch, logout} = useContext(MyContext);
     const [loading, setLoading] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const [requestError, setRequestError] = useState("");
 
     const getReply = async () => {
+        if (loading) return;
+        if (!prompt.trim()) return;
+
         setLoading(true);
         setNewChat(false);
+        setRequestError("");
 
         console.log("message ", prompt, " threadId ", currThreadId);
         const options = {
@@ -26,14 +31,22 @@ function ChatWindow() {
         };
 
         try {
-            const response = await fetch("http://localhost:8080/api/chat", options);
+            const response = await authFetch("http://localhost:8080/api/chat", options);
             const res = await response.json();
+
+            if (!response.ok) {
+                throw new Error(res.error || "Chat request failed");
+            }
+
             console.log(res);
             setReply(res.reply);
         } catch(err) {
             console.log(err);
+            setRequestError(err.message || "Unable to get response");
         }
-        setLoading(false);
+        finally {
+            setLoading(false);
+        }
     }
 
     //Append new chat to prevChats
@@ -69,9 +82,9 @@ function ChatWindow() {
             {
                 isOpen && 
                 <div className="dropDown">
-                    <div className="dropDownItem"><i class="fa-solid fa-gear"></i> Settings</div>
-                    <div className="dropDownItem"><i class="fa-solid fa-cloud-arrow-up"></i> Upgrade plan</div>
-                    <div className="dropDownItem"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</div>
+                    <div className="dropDownItem"><i className="fa-solid fa-gear"></i> Settings (coming soon)</div>
+                    <div className="dropDownItem"><i className="fa-solid fa-cloud-arrow-up"></i> Upgrade plan (coming soon)</div>
+                    <div className="dropDownItem" onClick={logout}><i className="fa-solid fa-arrow-right-from-bracket"></i> Log out</div>
                 </div>
             }
             <Chat></Chat>
@@ -93,6 +106,7 @@ function ChatWindow() {
                 <p className="info">
                 Intillexa can make mistakes. Check important info. See Cookie Preferences.
                 </p>
+                {requestError && <p className="info">{requestError}</p>}
             </div>
         </div>
     )
